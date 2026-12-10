@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="APEX MMA" />
+  <meta name="theme-color" content="#09090b" />
+  <title>APEX MMA V3.1</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #131317;
+      --card2: #1b1b21;
+      --border: #272730;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-glow: rgba(239, 68, 68, 0.22);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.5px; }
+    .brand span { color: var(--red); }
+    .badge-top {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .container { padding: 14px; max-width: 680px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mode-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      text-align: right;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .mode-btn.active { border-color: var(--red); background: linear-gradient(145deg, #211215, #131317); box-shadow: 0 0 16px var(--red-glow); }
+    .mode-btn .m-title { font-size: 14px; font-weight: 800; display: block; }
+    .mode-btn .m-sub { font-size: 11px; color: var(--muted); }
+
+    .coach-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .timer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .phase-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--red-glow);
+      color: var(--red);
+      border: 1px solid rgba(239,68,68,0.4);
+    }
+    .phase-pill.rest { background: rgba(34,197,94,0.15); color: var(--green); border-color: rgba(34,197,94,0.4); }
+    .clock {
+      font-size: 54px;
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+    }
+    .command-screen {
+      background: #0b0b0e;
+      border: 2px solid var(--red);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      margin: 10px 0;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .cmd-label { font-size: 11px; color: var(--amber); font-weight: 700; margin-bottom: 4px; }
+    .cmd-text { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.35; }
+
+    .controls-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .select-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+    .select-box label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .select-box select {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:active { background: var(--red-dark); }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #18181b; }
+    .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 9px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .card-title { font-size: 15px; font-weight: 800; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card2);
+      color: var(--amber);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .combo-seq {
+      background: #0c0c10;
+      border-right: 3px solid var(--red);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fca5a5;
+      margin: 8px 0;
+    }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .chips-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rec-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+    }
+    .rec-pulse { color: var(--red); font-weight: 800; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 900; color: var(--red); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 13, 17, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 19px; }
+    .nav-btn.active { color: var(--red); }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 95;
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🥊 APEX <span>MMA</span> V3.1</div>
+  <div class="badge-top" id="topSavedBadge">0 جولة محفوظة</div>
+</header>
+
+<div class="container">
+  <div id="tab-train" class="section active">
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="sparring" onclick="selectMode('sparring', this)">
+        <span class="m-title">🔥 اسبارنج ودمج</span>
+        <span class="m-sub">سترايك + مصارعة + جوجيتسو</span>
+      </button>
+      <button class="mode-btn" data-mode="gym" onclick="selectMode('gym', this)">
+        <span class="m-title">🏋️ جيم وساند باج</span>
+        <span class="m-sub">باور + سرعة + كونديشننج</span>
+      </button>
+      <button class="mode-btn" data-mode="home" onclick="selectMode('home', this)">
+        <span class="m-title">🏠 تمرين البيت</span>
+        <span class="m-sub">شادو + سبراول + رد فعل</span>
+      </button>
+      <button class="mode-btn" data-mode="mobility" onclick="selectMode('mobility', this)">
+        <span class="m-title">🧊 إحماء وإطالات</span>
+        <span class="m-sub">قبل وبعد التمرين</span>
+      </button>
+    </div>
+
+    <div class="coach-card">
+      <div class="timer-header">
+        <span class="phase-pill" id="phasePill">جاهز للجولة</span>
+        <span style="font-size:12px;color:var(--muted)" id="roundCounterText">الجولة 1</span>
+      </div>
+      <div class="clock" id="clockDisplay">03:00</div>
+
+      <div class="command-screen">
+        <div class="cmd-label" id="cmdSubLabel">أمر الكوتش المباشر</div>
+        <div class="cmd-text" id="liveCommandText">اضغط ابدأ الجولة</div>
+      </div>
+
+      <div class="controls-row">
+        <div class="select-box">
+          <label>مدة الجولة</label>
+          <select id="roundDurSelect" onchange="resetTimer()">
+            <option value="120">2 دقيقة</option>
+            <option value="180" selected>3 دقائق</option>
+            <option value="300">5 دقائق</option>
+          </select>
+        </div>
+        <div class="select-box">
+          <label>الراحة</label>
+          <select id="restDurSelect">
+            <option value="30">30 ثانية</option>
+            <option value="60" selected>60 ثانية</option>
+          </select>
+        </div>
+        <div class="select-box">
+          <label>سرعة الأوامر</label>
+          <select id="paceSelect">
+            <option value="8">بطيء (8 ث)</option>
+            <option value="5" selected>متوسط (5 ث)</option>
+            <option value="3">سريع (3 ث)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-primary" id="startPauseBtn" onclick="toggleTimer()">▶ ابدأ الجولة</button>
+        <button class="btn btn-green" onclick="finishAndSaveRound()">💾 حفظ الجولة</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" onclick="testBellAndVoice()">🔔 اختبار الجرس</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetTimer()">🔄 تصفير المؤقت</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">🎙️ مسجل صوت الكوتش الحقيقي</div>
+        <span class="tag">صوتك أو صوت الكابتن</span>
+      </div>
+      <div class="card-desc">سجل الأوامر بصوتك أو بصوت الكابتن في الجيم وهتشتغل تلقائياً أثناء الجولة.</div>
+      <input type="text" id="recCmdLabel" placeholder="اسم الأمر (مثال: جاب كروس دبل ليج)" />
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" id="recordBtn" onclick="toggleVoiceRecording()">⏺ ابدأ التسجيل</button>
+        <span id="recStatus" style="font-size:12px;color:var(--muted);align-self:center;text-align:center;">جاهز</span>
+      </div>
+      <div id="recordingsList"></div>
+    </div>
+  </div>
+
+  <div id="tab-combos" class="section">
+    <div class="pills" id="comboFilters">
+      <button class="pill active" data-filter="all" onclick="filterCombos('all', this)">الكل</button>
+      <button class="pill" data-filter="hybrid" onclick="filterCombos('hybrid', this)">دمج قتال</button>
+      <button class="pill" data-filter="striking" onclick="filterCombos('striking', this)">سترايكينج</button>
+      <button class="pill" data-filter="wrestling" onclick="filterCombos('wrestling', this)">مصارعة</button>
+      <button class="pill" data-filter="bjj" onclick="filterCombos('bjj', this)">جوجيتسو</button>
+      <button class="pill" data-filter="custom" onclick="filterCombos('custom', this)">كومبوهاتي</button>
+    </div>
+
+    <div id="combosContainer"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title" style="margin-bottom:6px;">⚡ صانع كومبو مخصص</div>
+      <input type="text" id="customComboName" placeholder="اسم الكومبو" />
+      <div class="combo-seq" id="builderPreview">اختر الحركات بالترتيب...</div>
+      <div class="chips-grid" id="strikeChips"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" onclick="saveCustomCombo()">💾 احفظ الكومبو</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearBuilder()">مسح</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-videos" class="section">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">📲 أضف فيديو من الجوال أو رابط يوتيوب</div>
+      <input type="text" id="customVidTitle" placeholder="عنوان الفيديو" />
+      <input type="text" id="customVidUrl" placeholder="الصق رابط يوتيوب هنا..." />
+      <input type="file" id="localVidInput" accept="video/*" style="margin-bottom:8px;font-size:12px;" onchange="handleLocalVideo(event)" />
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="saveYoutubeVideo()">➕ حفظ الفيديو</button>
+      <div id="localVideoPlayerWrap"></div>
+    </div>
+
+    <div class="pills" id="videoFilters">
+      <button class="pill active" data-vfilter="all" onclick="filterVideos('all', this)">الكل</button>
+      <button class="pill" data-vfilter="hybrid" onclick="filterVideos('hybrid', this)">دمج القتال</button>
+      <button class="pill" data-vfilter="sparring" onclick="filterVideos('sparring', this)">اسبارنج</button>
+      <button class="pill" data-vfilter="wrestling" onclick="filterVideos('wrestling', this)">مصارعة</button>
+      <button class="pill" data-vfilter="bjj" onclick="filterVideos('bjj', this)">جوجيتسو</button>
+    </div>
+
+    <div id="videosContainer"></div>
+  </div>
+
+  <div id="tab-log" class="section">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="statRounds">0</div>
+        <div class="stat-lbl">إجمالي الجولات المحفوظة</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statMinutes">0</div>
+        <div class="stat-lbl">إجمالي دقايق التمرين</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">📏 تتبع تطورك وقياساتك</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="number" step="0.1" id="trackWeight" placeholder="الوزن (كجم)" />
+        <input type="number" step="0.5" id="trackWaist" placeholder="الوسط (سم)" />
+      </div>
+      <input type="text" id="trackPerf" placeholder="أوزانك في الجيم (مثال: بنش 40 كجم)" />
+      <button class="btn btn-amber btn-sm" style="width:100%;" onclick="saveBodyMetric()">💾 حفظ القياس</button>
+      <div id="metricsHistory" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">📝 ملاحظات الاسبارنج والتمرين</div>
+      <input type="text" id="manualTitle" placeholder="عنوان الحصة" />
+      <textarea id="manualNotes" rows="2" placeholder="ملاحظاتك الفنية..."></textarea>
+      <button class="btn btn-primary" style="width:100%;" onclick="addManualLog()">💾 حفظ في السجل الدائم</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;">
+      <h3 style="font-size:15px;">السجل الدائم</h3>
+      <button class="btn btn-secondary btn-sm" onclick="exportBackup()">📤 نسخ احتياطي</button>
+    </div>
+    <div id="logsContainer"></div>
+  </div>
+</div>
+
+<div class="modal" id="videoModal" onclick="if(event.target===this) closeVideoModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="modalTitle" style="font-size:16px;font-weight:900;"></h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeVideoModal()">✕ إغلاق</button>
+    </div>
+    <div id="modalTag" style="margin-top:4px;"></div>
+    <div class="video-frame-wrap" id="modalPlayerContainer"></div>
+    <div id="modalSteps" style="font-size:13.5px;color:var(--text);margin-top:8px;"></div>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" data-tab="train" onclick="switchTab('train', this)"><span class="ico">⏱️</span>الحلبة</button>
+  <button class="nav-btn" data-tab="combos" onclick="switchTab('combos', this)"><span class="ico">🥊</span>الكومبوهات</button>
+  <button class="nav-btn" data-tab="videos" onclick="switchTab('videos', this)"><span class="ico">🎥</span>الفيديوهات</button>
+  <button class="nav-btn" data-tab="log" onclick="switchTab('log', this)"><span class="ico">📊</span>تطوري</button>
+</nav>
+
+<script>
+  const HYBRID_COMBOS = [
+    { id: 101, cat: 'hybrid', name: 'الدمج الذهبي: سترايك ← دبل ليج ← جراوند أند باوند', seq: 'جاب + كروس ← نزلة دبل ليج ← تثبيت وضرب', tip: 'اللكمات ترفع حارس الخصم فتدخل على وسطه بسهولة.', ytId: 'H9vR9R-s0w0', steps: ['اضرب جاب كروس لرفع يد الخصم.', 'انزل بركبتك وادخل دبل ليج في وسطه.', 'ثبت وضعك بعد الإسقاط.'] },
+    { id: 102, cat: 'hybrid', name: 'ضغط القفص: بوكسينج ← كلينش ← تريب ← ماونت', seq: 'جاب + هوك + كروس ← كلينش قفص ← تريب ← ماونت', tip: 'استخدم وزنك على القفص واسحب كعب الخصم.', ytId: 'iP0330tC-3g', steps: ['اقفل المسافة باللكمات وادخل كلينش.', 'اضغط وسط الخصم في القفص.', 'اسحب الكعب واسقطه.'] },
+    { id: 103, cat: 'hybrid', name: 'كاونتر المصارع: سبراول ← جيلوتين / أناكوندا', seq: 'سبراول سريع ← قفل الرقبة ← إنهاء', tip: 'ارمي رجليك لورا بسرعة أول ما الخصم يغلط ويدخل.', ytId: 'q7s4T4S_gE0', steps: ['اعمل سبراول وانزل بصدرك.', 'اقفل على الرقبة والدراع.', 'لف واضغط بهدوء.'] },
+    { id: 104, cat: 'striking', name: 'خدعة تغيير المستوى (Level Change Fake)', seq: 'جاب + نزلة خدعة ← أبركت يمين + هوك شمال', tip: 'نزلة المستوى تنزل إيد الخصم لتحت وتكشف دقنه.', ytId: '6gC2w6iS5bI', steps: ['اضرب جاب واثني ركبتك بسرعة.', 'اطلع بأبركت يمين مع نزول إيده.', 'اقفل بهوك شمال.'] },
+    { id: 105, cat: 'wrestling', name: 'الدبل ليج تييك داون (Double Leg)', seq: 'خفض المستوى ← اختراق ← ضم الركبتين والدفع', tip: 'حافظ على استقامة ضهرك وادفع بكتفك في زاوية.', ytId: '2T1v_4-x1o8', steps: ['انزل بركبتك مش بضهرك.', 'ادخل بركبتك وكتفك في وسط الخصم.', 'اسحب الركبتين وادفع بزاوية.'] },
+    { id: 106, cat: 'bjj', name: 'الخنقة الخلفية (Rear Naked Choke)', seq: 'تثبيت الهوكس ← تمرير الدراع ← قفل الخنقة', tip: 'ثبت رجليك الأول قبل ما تبدأ الخنق.', ytId: 'F89z9p0H3wA', steps: ['ثبت الهوكس جوه الفخذين.', 'مرر الساعد تحت الدقن.', 'اقفل واسحب الكوع للخلف.'] }
+  ];
+
+  const BUILTIN_VIDEOS = [
+    { cat: 'hybrid', title: 'ربط البوكسينج بالمصارعة في الـ MMA', ytId: 'H9vR9R-s0w0', steps: ['استخدم الجاب والكروس لرفع دفاع الخصم.', 'ادخل التييك داون فوراً.'] },
+    { cat: 'sparring', title: 'ذكاء الاسبارنج والخروج من الزوايا', ytId: '6gC2w6iS5bI', steps: ['لا ترجع للخلف في خط مستقيم.', 'اخرج بزاوية بعد كل هجوم.'] },
+    { cat: 'wrestling', title: 'أساسيات الدبل ليج والسنجل ليج', ytId: '2T1v_4-x1o8', steps: ['حافظ على استقامة الظهر وارفع الرأس.'] },
+    { cat: 'bjj', title: 'الخنقة الخلفية والتحكم على الأرض', ytId: 'F89z9p0H3wA', steps: ['ثبت التوازن والهوكس قبل الإنهاء.'] }
+  ];
+
+  const MODE_COMMANDS = {
+    sparring: ['جاب + كروس + دبل ليج!', 'خدعة مستوى + أبركت + هوك!', 'سبراول سريع واطلع اضرب!', 'كلينش قفص + تريب!'],
+    gym: ['5 ضربات سرعة على الباج!', 'جاب + كروس + هوك + لو كيك!', 'ادخل دبل ليج على الباج!'],
+    home: ['شادو: جاب + خطوة جانبية + كروس!', 'سبراول وقوم في وضع قتال!', 'رول تحت الهوك + كروس!'],
+    mobility: ['افتح الحوض يمين وشمال!', 'دوائر كتف ورقبة!', 'نفس عميق شهيق وزفير!']
+  };
+
+  let currentMode = 'sparring';
+  let timerInterval = null;
+  let commandInterval = null;
+  let timeLeft = 180;
+  let isRunning = false;
+  let isRest = false;
+  let roundNum = 1;
+  let builderStrikes = [];
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+
+  let customCombos = JSON.parse(localStorage.getItem('apex_v31_combos') || '[]');
+  let customVideos = JSON.parse(localStorage.getItem('apex_v31_videos') || '[]');
+  let savedLogs = JSON.parse(localStorage.getItem('apex_v31_logs') || '[]');
+  let bodyMetrics = JSON.parse(localStorage.getItem('apex_v31_metrics') || '[]');
+  let voiceRecordings = JSON.parse(localStorage.getItem('apex_v31_voices') || '[]');
+
+  function playRingBell(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const freqs = type === 'start' ? [523, 784, 1046] : [880, 1174];
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        gain.gain.setValueAtTime(0.3, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.55);
+      });
+    } catch (e) {}
+  }
+
+  function playCommandCue() {
+    if (voiceRecordings.length > 0) {
+      const pick = voiceRecordings[Math.floor(Math.random() * voiceRecordings.length)];
+      document.getElementById('liveCommandText').textContent = pick.label;
+      const a = new Audio(pick.dataUrl);
+      a.play().catch(function(){});
+      return;
+    }
+    const pool = MODE_COMMANDS[currentMode].concat(customCombos.map(function(c){ return c.seq; }));
+    document.getElementById('liveCommandText').textContent = pool[Math.floor(Math.random() * pool.length)];
+    playRingBell('warn');
+  }
+
+  function testBellAndVoice() {
+    playRingBell('start');
+    playCommandCue();
+  }
+
+  async function toggleVoiceRecording() {
+    const btn = document.getElementById('recordBtn');
+    const status = document.getElementById('recStatus');
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = function(e) { audioChunks.push(e.data); };
+        mediaRecorder.onstop = function() {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = function() {
+            const label = document.getElementById('recCmdLabel').value.trim() || ('أمر #' + (voiceRecordings.length + 1));
+            voiceRecordings.unshift({ id: Date.now(), label: label, dataUrl: reader.result });
+            localStorage.setItem('apex_v31_voices', JSON.stringify(voiceRecordings));
+            document.getElementById('recCmdLabel').value = '';
+            renderRecordings();
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(function(t) { t.stop(); });
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.textContent = '⏹ إيقاف وحفظ';
+        status.innerHTML = '<span class="rec-pulse">● جاري التسجيل...</span>';
+      } catch (e) {
+        alert('اسمح بالوصول للميكروفون من إعدادات Safari.');
+      }
+    } else {
+      mediaRecorder.stop();
+      isRecording = false;
+      btn.textContent = '⏺ ابدأ التسجيل';
+      status.textContent = 'تم الحفظ';
+    }
+  }
+
+  function renderRecordings() {
+    const wrap = document.getElementById('recordingsList');
+    if (!voiceRecordings.length) {
+      wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);">مفيش تسجيلات صوتية لسه.</div>';
+      return;
+    }
+    wrap.innerHTML = voiceRecordings.map(function(r) {
+      return '<div class="rec-item"><span style="font-size:13px;font-weight:700;">🎙️ ' + r.label + '</span>' +
+        '<div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="playRec(\'' + r.id + '\')">▶ اسمع</button>' +
+        '<button class="btn btn-secondary btn-sm" onclick="deleteRec(\'' + r.id + '\')">🗑</button></div></div>';
+    }).join('');
+  }
+
+  function playRec(id) {
+    const found = voiceRecordings.find(function(x) { return String(x.id) === String(id); });
+    if (found) new Audio(found.dataUrl).play().catch(function(){});
+  }
+
+  function deleteRec(id) {
+    voiceRecordings = voiceRecordings.filter(function(x) { return String(x.id) !== String(id); });
+    localStorage.setItem('apex_v31_voices', JSON.stringify(voiceRecordings));
+    renderRecordings();
+  }
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  function selectMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  function toggleTimer() {
+    if (isRunning) {
+      clearInterval(timerInterval);
+      clearInterval(commandInterval);
+      isRunning = false;
+      document.getElementById('startPauseBtn').textContent = '▶ استكمال';
+      return;
+    }
+    isRunning = true;
+    document.getElementById('startPauseBtn').textContent = '⏸ إيقاف';
+    playRingBell('start');
+    playCommandCue();
+    const paceSec = parseInt(document.getElementById('paceSelect').value, 10);
+    commandInterval = setInterval(function() {
+      if (!isRest && isRunning) playCommandCue();
+    }, paceSec * 1000);
+
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById('clockDisplay').textContent = formatTime(Math.max(0, timeLeft));
+      if (timeLeft <= 0) {
+        playRingBell('start');
+        if (!isRest) {
+          saveRoundAuto();
+          isRest = true;
+          timeLeft = parseInt(document.getElementById('restDurSelect').value, 10);
+          document.getElementById('phasePill').textContent = 'راحة';
+          document.getElementById('phasePill').className = 'phase-pill rest';
+          document.getElementById('liveCommandText').textContent = 'وقت الراحة';
+        } else {
+          isRest = false;
+          roundNum++;
+          document.getElementById('roundCounterText').textContent = 'الجولة ' + roundNum;
+          timeLeft = parseInt(document.getElementById('roundDurSelect').value, 10);
+          document.getElementById('phasePill').textContent = 'جولة شغالة';
+          document.getElementById('phasePill').className = 'phase-pill';
+          playCommandCue();
+        }
+      }
+    }, 1000);
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    clearInterval(commandInterval);
+    isRunning = false;
+    isRest = false;
+    roundNum = 1;
+    timeLeft = parseInt(document.getElementById('roundDurSelect').value, 10);
+    document.getElementById('clockDisplay').textContent = formatTime(timeLeft);
+    document.getElementById('phasePill').textContent = 'جاهز للجولة';
+    document.getElementById('phasePill').className = 'phase-pill';
+    document.getElementById('roundCounterText').textContent = 'الجولة 1';
+    document.getElementById('startPauseBtn').textContent = '▶ ابدأ الجولة';
+    document.getElementById('liveCommandText').textContent = 'اضغط ابدأ الجولة';
+  }
+
+  function openVideoById(itemId) {
+    const all = customCombos.concat(HYBRID_COMBOS, customVideos, BUILTIN_VIDEOS);
+    const item = all.find(function(x) { return String(x.id || x.title) === String(itemId); }) || HYBRID_COMBOS[0];
+    document.getElementById('modalTitle').textContent = item.name || item.title;
+    document.getElementById('modalTag').innerHTML = '<span class="tag">فيديو عملي</span>';
+    document.getElementById('modalPlayerContainer').innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + item.ytId + '?playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    document.getElementById('modalSteps').innerHTML = (item.steps || []).map(function(s, i) {
+      return '<p style="margin-bottom:6px;">' + (i + 1) + '. ' + s + '</p>';
+    }).join('');
+    document.getElementById('videoModal').classList.add('open');
+  }
+
+  function closeVideoModal() {
+    document.getElementById('modalPlayerContainer').innerHTML = '';
+    document.getElementById('videoModal').classList.remove('open');
+  }
+
+  const CHIPS = ['جاب', 'كروس يمين', 'هوك شمال', 'أبركت يمين', 'لو كيك', 'سبراول', 'دبل ليج', 'سنجل ليج', 'كلينش', 'تريب', 'ماونت', 'خنقة خلفية'];
+  function renderBuilderChips() {
+    document.getElementById('strikeChips').innerHTML = CHIPS.map(function(s) {
+      return '<button class="chip" onclick="addStrike(\'' + s + '\')">+ ' + s + '</button>';
+    }).join('');
+  }
+  function addStrike(s) {
+    builderStrikes.push(s);
+    document.getElementById('builderPreview').textContent = builderStrikes.join(' ← ');
+  }
+  function clearBuilder() {
+    builderStrikes = [];
+    document.getElementById('builderPreview').textContent = 'اختر الحركات بالترتيب...';
+  }
+  function saveCustomCombo() {
+    if (!builderStrikes.length) return alert('اختر حركات الأول');
+    const name = document.getElementById('customComboName').value.trim() || ('كومبو #' + (customCombos.length + 1));
+    customCombos.unshift({ id: 'c_' + Date.now(), cat: 'custom', name: name, seq: builderStrikes.join(' ← '), tip: 'كومبو مخصص', ytId: 'H9vR9R-s0w0', steps: ['نفذ الكومبو بتركيز.'] });
+    localStorage.setItem('apex_v31_combos', JSON.stringify(customCombos));
+    document.getElementById('customComboName').value = '';
+    clearBuilder();
+    renderCombos('all');
+  }
+
+  function renderCombos(filter) {
+    const all = customCombos.concat(HYBRID_COMBOS);
+    const list = filter === 'all' ? all : all.filter(function(c) { return c.cat === filter; });
+    document.getElementById('combosContainer').innerHTML = list.map(function(c) {
+      return '<div class="card"><div class="card-top"><div class="card-title">' + c.name + '</div><span class="tag">' + c.cat + '</span></div>' +
+        '<div class="combo-seq">' + c.seq + '</div><div class="card-desc">' + c.tip + '</div>' +
+        '<button class="btn btn-primary btn-sm" onclick="openVideoById(\'' + c.id + '\')">▶ شاهد الفيديو هنا</button></div>';
+    }).join('');
+  }
+
+  function filterCombos(cat, btn) {
+    document.querySelectorAll('#comboFilters .pill').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    renderCombos(cat);
+  }
+
+  function extractYtId(url) {
+    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function saveYoutubeVideo() {
+    const title = document.getElementById('customVidTitle').value.trim();
+    const ytId = extractYtId(document.getElementById('customVidUrl').value.trim());
+    if (!title || !ytId) return alert('اكتب عنوان ورابط يوتيوب صحيح');
+    customVideos.unshift({ id: 'v_' + Date.now(), cat: 'hybrid', title: title, ytId: ytId, steps: ['فيديو محفوظ في مكتبتك.'] });
+    localStorage.setItem('apex_v31_videos', JSON.stringify(customVideos));
+    document.getElementById('customVidTitle').value = '';
+    document.getElementById('customVidUrl').value = '';
+    renderVideos('all');
+  }
+
+  function handleLocalVideo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    document.getElementById('localVideoPlayerWrap').innerHTML =
+      '<video controls playsinline style="width:100%;border-radius:10px;margin-top:8px;max-height:240px;background:#000;" src="' + url + '"></video>';
+  }
+
+  function renderVideos(filter) {
+    const all = customVideos.concat(BUILTIN_VIDEOS);
+    const list = filter === 'all' ? all : all.filter(function(v) { return v.cat === filter; });
+    document.getElementById('videosContainer').innerHTML = list.map(function(v, idx) {
+      const key = v.id || ('bv_' + idx);
+      v.id = key;
+      return '<div class="card"><div class="card-top"><div class="card-title">' + v.title + '</div><span class="tag">' + v.cat + '</span></div>' +
+        '<button class="btn btn-primary btn-sm" onclick="openVideoById(\'' + key + '\')">▶ تشغيل الفيديو</button></div>';
+    }).join('');
+  }
+
+  function filterVideos(cat, btn) {
+    document.querySelectorAll('#videoFilters .pill').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    renderVideos(cat);
+  }
+
+  function saveBodyMetric() {
+    const w = document.getElementById('trackWeight').value;
+    const waist = document.getElementById('trackWaist').value;
+    const perf = document.getElementById('trackPerf').value.trim();
+    if (!w && !waist && !perf) return alert('أدخل قياساً واحداً على الأقل');
+    bodyMetrics.unshift({ date: new Date().toLocaleDateString('ar-EG'), w: w ? w + ' كجم' : '-', waist: waist ? waist + ' سم' : '-', perf: perf || '-' });
+    localStorage.setItem('apex_v31_metrics', JSON.stringify(bodyMetrics));
+    document.getElementById('trackWeight').value = '';
+    document.getElementById('trackWaist').value = '';
+    document.getElementById('trackPerf').value = '';
+    renderBodyMetrics();
+  }
+
+  function renderBodyMetrics() {
+    document.getElementById('metricsHistory').innerHTML = bodyMetrics.slice(0, 5).map(function(m) {
+      return '<div style="background:#0c0c10;border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:5px;font-size:12px;">' +
+        '<b>' + m.date + ':</b> وزن ' + m.w + ' | وسط ' + m.waist + ' | ' + m.perf + '</div>';
+    }).join('');
+  }
+
+  function saveRoundAuto() {
+    const mins = Math.round(parseInt(document.getElementById('roundDurSelect').value, 10) / 60);
+    savedLogs.unshift({ id: Date.now(), title: 'جولة #' + roundNum + ' (' + currentMode + ')', mins: mins, date: new Date().toLocaleString('ar-EG'), notes: 'محفوظة تلقائياً' });
+    persistLogs();
+  }
+
+  function finishAndSaveRound() {
+    const mins = Math.max(1, Math.round(parseInt(document.getElementById('roundDurSelect').value, 10) / 60));
+    savedLogs.unshift({ id: Date.now(), title: 'جولة #' + roundNum + ' (' + currentMode + ')', mins: mins, date: new Date().toLocaleString('ar-EG'), notes: 'جولة مكتملة' });
+    persistLogs();
+    playRingBell('start');
+  }
+
+  function addManualLog() {
+    const title = document.getElementById('manualTitle').value.trim();
+    if (!title) return alert('اكتب عنوان الحصة');
+    const notes = document.getElementById('manualNotes').value.trim() || 'تمرين مكتمل';
+    savedLogs.unshift({ id: Date.now(), title: title, mins: 45, date: new Date().toLocaleString('ar-EG'), notes: notes });
+    document.getElementById('manualTitle').value = '';
+    document.getElementById('manualNotes').value = '';
+    persistLogs();
+  }
+
+  function persistLogs() {
+    localStorage.setItem('apex_v31_logs', JSON.stringify(savedLogs));
+    renderLogs();
+  }
+
+  function renderLogs() {
+    document.getElementById('statRounds').textContent = savedLogs.length;
+    document.getElementById('statMinutes').textContent = savedLogs.reduce(function(a, b) { return a + (b.mins || 0); }, 0);
+    document.getElementById('topSavedBadge').textContent = savedLogs.length + ' جولة محفوظة';
+    document.getElementById('logsContainer').innerHTML = savedLogs.length ? savedLogs.map(function(l) {
+      return '<div class="card"><div class="card-top"><div class="card-title">' + l.title + '</div><span class="tag">' + l.mins + ' د</span></div>' +
+        '<div style="font-size:11px;color:var(--amber);">' + l.date + '</div><div class="card-desc">' + l.notes + '</div></div>';
+    }).join('') : '<div class="card" style="text-align:center;color:var(--muted);">مفيش جولات محفوظة لسه.</div>';
+  }
+
+  function exportBackup() {
+    navigator.clipboard && navigator.clipboard.writeText(JSON.stringify({ logs: savedLogs, bodyMetrics: bodyMetrics, customCombos: customCombos }));
+    alert('تم نسخ نسخة احتياطية من سجلاتك.');
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  renderRecordings();
+  renderBuilderChips();
+  renderCombos('all');
+  renderVideos('all');
+  renderBodyMetrics();
+  renderLogs();
+</script>
+</body>
+</html>
